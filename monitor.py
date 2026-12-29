@@ -1,8 +1,10 @@
 import json
 import os
 import re
+import smtplib
 from pathlib import Path
 from urllib.parse import urljoin
+from email.message import EmailMessage
 
 import requests
 from bs4 import BeautifulSoup
@@ -13,6 +15,7 @@ URL = (
 )
 
 ARCHIVIO = Path("comunicati_visti.json")
+EMAIL = "simonepolinari@yahoo.it"
 
 
 def recupera_comunicati():
@@ -28,10 +31,10 @@ def recupera_comunicati():
 
     for link in soup.select('a[href$=".pdf"]'):
         pdf = urljoin(URL, link.get("href", ""))
+
         if "COMUNICATO_UFFICIALE" not in pdf.upper():
             continue
 
-        # Seleziona esclusivamente i comunicati SGS regionali.
         if not re.search(
             r"/Regionali/SGS/\d+/",
             pdf,
@@ -54,23 +57,71 @@ def recupera_comunicati():
     return comunicati
 
 
+def invia_email(nuovi):
+    messaggio = EmailMessage()
+    messaggio["From"] = EMAIL
+    messaggio["To"] = EMAIL
+
+    if len(nuovi) == 1:
+        messaggio["Subject"] = (
+            f"NUOVO COMUNICATO SGS LAZIO N. {nuovi[0]['numero']}"
+        )
+    else:
+        messaggio["Subject"] = (
+            f"NUOVI COMUNICATI SGS LAZIO: {len(nuovi)}"
+        )
+
+    testo = [
+        "Ciao Simone!",
+        "",
+        "Sono stati pubblicati nuovi comunicati ufficiali "
+        "SGS regionali del Lazio.",
+        "",
+    ]
+
+    for comunicato in nuovi:
+        testo.extend([
+            f"COMUNICATO N. {comunicato['numero']}",
+            f"PDF: {comunicato['pdf']}",
+            "",
+        ])
+
+    testo.extend([
+        "Pagina comunicati:",
+        URL,
+        "",
+        "Monitor automatico Vigor Rignano Under 14",
+    ])
+
+    messaggio.set_content("\n".join(testo))
+
+    with smtplib.SMTP_SSL(
+        "smtp.mail.yahoo.com", 465, timeout=30
+    ) as server:
+        server.login(
+            EMAIL,
+            os.environ["YAHOO_APP_PASSWORD"],
+        )
+        server.send_message(messaggio)
+
+
 def main():
     comunicati = recupera_comunicati()
 
     if not comunicati:
         raise RuntimeError(
-            "Nessun comunicato SGS trovato. "
-            "Verificare i filtri e la struttura del sito."
+            "Nessun comunicato SGS trovato."
         )
 
     if ARCHIVIO.exists():
         visti = set(
-            json.loads(ARCHIVIO.read_text(encoding="utf-8"))
+            json.loads(
+                ARCHIVIO.read_text(encoding="utf-8")
+            )
         )
     else:
-        # Prima esecuzione: registra i comunicati già pubblicati.
         visti = set(comunicati)
-        print("Prima esecuzione: archivio inizializzato.")
+        print("Archivio inizializzato.")
 
     nuovi = [
         comunicato
@@ -78,12 +129,13 @@ def main():
         if pdf not in visti
     ]
 
-    for comunicato in nuovi:
+    if nuovi:
+        invia_email(nuovi)
         print(
-            f"NUOVO COMUNICATO SGS "
-            f"{comunicato['numero']}: "
-            f"{comunicato['pdf']}"
+            f"Email inviata per {len(nuovi)} nuovi comunicati."
         )
+    else:
+        print("Nessun nuovo comunicato.")
 
     visti.update(comunicati)
 
