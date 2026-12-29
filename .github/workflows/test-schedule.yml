@@ -2,8 +2,7 @@ name: Test programmazione automatica
 
 on:
   schedule:
-    - cron: "7,17,27,37,47,57 * * * *"
-      timezone: "Europe/Rome"
+    - cron: "*/5 * * * *"
 
   workflow_dispatch:
 
