@@ -1,0 +1,17 @@
+name: Test programmazione automatica
+
+on:
+  schedule:
+    - cron: "7,17,27,37,47,57 * * * *"
+      timezone: "Europe/Rome"
+
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifica avvio automatico
+        run: |
+          echo "TEST AUTOMATICO RIUSCITO"
+          date -u
