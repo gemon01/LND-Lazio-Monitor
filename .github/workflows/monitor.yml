@@ -1,0 +1,32 @@
+name: Monitor comunicati SGS Lazio
+
+on:
+  schedule:
+    # Martedi e giovedi, ogni 30 minuti.
+    # GitHub interpreta gli orari con il fuso Europe/Rome.
+    - cron: "*/30 13-17 * * 2,4"
+      timezone: "Europe/Rome"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa dipendenze
+        run: pip install -r requirements.txt
+
+      - name: Controlla comunicati SGS
+        run: python monitor.py
