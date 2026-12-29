@@ -30,3 +30,14 @@ jobs:
 
       - name: Controlla comunicati SGS
         run: python monitor.py
+      - name: Salva archivio comunicati
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comunicati_visti.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiorna archivio comunicati SGS"
+            git push
+          else
+            echo "Archivio gia aggiornato"
+          fi
