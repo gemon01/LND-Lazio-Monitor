@@ -29,6 +29,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Controlla comunicati SGS
+        env:
+          YAHOO_APP_PASSWORD: ${{ secrets.YAHOO_APP_PASSWORD }}
         run: python monitor.py
       - name: Salva archivio comunicati
         run: |
