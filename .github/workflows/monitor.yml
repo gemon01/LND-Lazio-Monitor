@@ -2,7 +2,7 @@ name: Monitor comunicati SGS Lazio
 
 on:
   schedule:
-    - cron: "17,47 13-17 * * 2,4"
+    - cron: "3,13,23,33,43,53 * * * *"
       timezone: "Europe/Rome"
 
   workflow_dispatch:
