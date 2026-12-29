@@ -41,3 +41,9 @@ jobs:
           else
             echo "Archivio gia aggiornato"
           fi
+          
+      - name: Test invio email Yahoo
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          YAHOO_APP_PASSWORD: ${{ secrets.YAHOO_APP_PASSWORD }}
+        run: python test_email.py
